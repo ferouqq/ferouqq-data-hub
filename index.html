@@ -6,47 +6,16 @@
 <title>Ferouqq Data Hub</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;font-family:Arial,sans-serif;
-  background:#f4f7fb;color:#172033;
-}
-header{
-  background:#073b70;color:white;padding:24px 18px;
-  text-align:center;
-}
-header h1{margin:0;font-size:26px}
-header p{margin:8px 0 0}
+body{margin:0;font-family:Arial;background:#f4f7fb;color:#172033}
+header{background:#073b70;color:white;text-align:center;padding:24px}
 .container{max-width:600px;margin:auto;padding:16px}
-.card{
-  background:white;padding:20px;margin-bottom:16px;
-  border-radius:14px;box-shadow:0 3px 12px #0001;
-}
-.balance{
-  background:#087c59;color:white;border-radius:14px;
-  padding:22px;margin-bottom:16px;
-}
-.balance h2{margin:0 0 10px}
-.balance strong{font-size:28px}
-h3{margin-top:0;color:#073b70}
-label{display:block;margin-top:12px;font-weight:bold}
-input,select{
-  width:100%;padding:13px;margin-top:7px;
-  border:1px solid #ddd;border-radius:9px;font-size:16px;
-}
-button{
-  width:100%;padding:14px;border:0;border-radius:9px;
-  background:#087c59;color:white;font-size:16px;
-  font-weight:bold;margin-top:16px;
-}
-button:active{opacity:.8}
-.services{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.service{
-  background:#eef5ff;padding:16px;border-radius:10px;
-  text-align:center;font-weight:bold;
-}
-footer{text-align:center;padding:20px;color:#666}
+.card{background:white;padding:20px;margin:16px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+input,button{width:100%;padding:14px;margin-top:12px;border-radius:9px;font-size:16px}
+input{border:1px solid #ddd}
+button{border:0;background:#087c59;color:white;font-weight:bold}
+.secondary{background:#073b70}
+.hidden{display:none}
+.balance{background:#087c59;color:white;padding:20px;border-radius:14px}
 </style>
 </head>
 <body>
@@ -58,110 +27,143 @@ footer{text-align:center;padding:20px;color:#666}
 
 <div class="container">
 
+<div class="card" id="auth">
+<h2 id="authTitle">Create Account</h2>
+<input id="name" placeholder="Full Name">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signup()" id="signupBtn">Sign Up</button>
+<button onclick="login()" class="secondary" id="loginBtn">Login</button>
+<button onclick="toggleMode()" style="background:#555">Switch Sign Up / Login</button>
+</div>
+
+<div id="dashboard" class="hidden">
 <div class="balance">
 <h2>My Wallet</h2>
-<strong>₦0.00</strong>
-<p>Demo wallet balance</p>
+<h1>₦0.00</h1>
+<p>Demo balance</p>
 </div>
 
 <div class="card">
-<h3>Buy Data</h3>
+<h2>Welcome</h2>
+<p id="welcome"></p>
+<button onclick="logout()">Logout</button>
+</div>
 
-<label>Network</label>
+<div class="card">
+<h2>Buy Data</h2>
 <select id="network">
-<option>MTN</option>
-<option>Airtel</option>
-<option>Glo</option>
-<option>9mobile</option>
+<option>MTN</option><option>Airtel</option>
+<option>Glo</option><option>9mobile</option>
 </select>
-
-<label>Phone Number</label>
-<input id="dataPhone" type="tel" placeholder="08012345678">
-
-<label>Data Plan</label>
-<select id="dataPlan">
-<option>500MB</option>
-<option>1GB</option>
-<option>2GB</option>
-<option>3GB</option>
+<input id="phone" placeholder="Phone Number">
+<select id="plan">
+<option>500MB</option><option>1GB</option>
+<option>2GB</option><option>3GB</option>
 <option>5GB</option>
 </select>
-
-<button onclick="buyData()">Buy Data</button>
+<button onclick="demoBuy()">Buy Data</button>
 </div>
 
 <div class="card">
-<h3>Buy Airtime</h3>
-
-<label>Network</label>
+<h2>Buy Airtime</h2>
 <select id="airNetwork">
-<option>MTN</option>
-<option>Airtel</option>
-<option>Glo</option>
-<option>9mobile</option>
+<option>MTN</option><option>Airtel</option>
+<option>Glo</option><option>9mobile</option>
 </select>
-
-<label>Phone Number</label>
-<input id="airPhone" type="tel" placeholder="08012345678">
-
-<label>Amount (₦)</label>
-<input id="airAmount" type="number" placeholder="Enter amount">
-
-<button onclick="buyAirtime()">Buy Airtime</button>
+<input id="airPhone" placeholder="Phone Number">
+<input id="amount" type="number" placeholder="Amount in Naira">
+<button onclick="airtime()">Buy Airtime</button>
 </div>
 
 <div class="card">
-<h3>Our Services</h3>
-<div class="services">
-<div class="service">📶 Data</div>
-<div class="service">📱 Airtime</div>
-<div class="service">💰 Wallet Funding</div>
-<div class="service">📋 Transaction History</div>
-<div class="service">🎧 Customer Support</div>
-<div class="service">🔐 Secure Account</div>
+<h2>Support</h2>
+<p>Customer support coming soon.</p>
 </div>
 </div>
 
-<div class="card">
-<h3>Customer Support</h3>
-<p>Need help? Contact our support team.</p>
-<button onclick="alert('Customer support will be available soon.')">
-Contact Support
-</button>
 </div>
-
-</div>
-
-<footer>
-<p>Ferouqq Data Hub</p>
-<p>© 2026 All Rights Reserved</p>
-</footer>
 
 <script>
-function buyData(){
-  let phone=document.getElementById('dataPhone').value;
-  let network=document.getElementById('network').value;
-  let plan=document.getElementById('dataPlan').value;
-  if(!phone){
-    alert('Please enter your phone number');
-    return;
-  }
-  alert('Demo only: '+plan+' '+network+
-  ' request for '+phone+'. Real purchase is not yet connected.');
+let isSignup=true;
+
+function toggleMode(){
+isSignup=!isSignup;
+document.getElementById('authTitle').textContent=
+isSignup?'Create Account':'Login';
+document.getElementById('signupBtn').style.display=
+isSignup?'block':'none';
+document.getElementById('loginBtn').style.display=
+isSignup?'none':'block';
+document.getElementById('name').style.display=
+isSignup?'block':'none';
 }
-function buyAirtime(){
-  let phone=document.getElementById('airPhone').value;
-  let network=document.getElementById('airNetwork').value;
-  let amount=document.getElementById('airAmount').value;
-  if(!phone||!amount){
-    alert('Please enter phone number and amount');
-    return;
-  }
-  alert('Demo only: ₦'+amount+' '+network+
-  ' airtime for '+phone+'. Real purchase is not yet connected.');
+
+function signup(){
+let name=document.getElementById('name').value;
+let email=document.getElementById('email').value;
+let password=document.getElementById('password').value;
+
+if(!name||!email||!password){
+alert('Fill all fields');
+return;
+}
+
+if(localStorage.getItem(email)){
+alert('Account already exists. Please Login.');
+return;
+}
+
+localStorage.setItem(email,JSON.stringify({
+name:name,password:password
+}));
+
+alert('Account created! Please Login.');
+toggleMode();
+}
+
+function login(){
+let email=document.getElementById('email').value;
+let password=document.getElementById('password').value;
+let user=localStorage.getItem(email);
+
+if(!user){
+alert('Account not found. Please Sign Up.');
+return;
+}
+
+user=JSON.parse(user);
+
+if(user.password!==password){
+alert('Incorrect password');
+return;
+}
+
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('welcome').textContent=
+'Welcome, '+user.name;
+}
+
+function logout(){
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('auth').classList.remove('hidden');
+alert('Logged out');
+}
+
+function demoBuy(){
+let phone=document.getElementById('phone').value;
+if(!phone){alert('Enter phone number');return;}
+alert('Demo only. Real data delivery is not connected.');
+}
+
+function airtime(){
+let phone=document.getElementById('airPhone').value;
+let amount=document.getElementById('amount').value;
+if(!phone||!amount){alert('Fill phone and amount');return;}
+alert('Demo only. Real airtime delivery is not connected.');
 }
 </script>
-
 </body>
 </html>
-
