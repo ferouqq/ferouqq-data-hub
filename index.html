@@ -1,23 +1,32 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ferouqq Data Hub</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f4f7fb;color:#172033}
-header{background:#073b70;color:white;text-align:center;padding:24px}
-.container{max-width:600px;margin:auto;padding:16px}
-.card{background:white;padding:20px;margin:16px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
-input,button,select{width:100%;padding:13px;margin-top:12px;border-radius:9px;font-size:16px}
+body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#073b70;color:white;text-align:center;padding:22px 15px}
+header h1{margin:0}
+header p{margin:8px 0 0}
+.container{max-width:650px;margin:auto;padding:15px}
+.card{background:white;padding:18px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+input,select,button{width:100%;padding:13px;margin-top:10px;border-radius:9px;font-size:16px}
 input,select{border:1px solid #ddd;background:white}
-button{border:0;background:#087c59;color:white;font-weight:bold}
-.secondary{background:#073b70}
-.balance{background:#087c59;color:white;padding:20px;border-radius:14px}
+button{border:0;background:#087c59;color:white;font-weight:bold;cursor:pointer}
+.blue{background:#073b70}
+.red{background:#b42318}
+.gray{background:#555}
+.green{color:#087c59}
 .hidden{display:none}
-.item{padding:12px;border-bottom:1px solid #eee}
-.small{font-size:13px;color:#666}
+.balance{background:#087c59;color:white;padding:20px;border-radius:14px}
+.item{padding:14px 0;border-bottom:1px solid #eee}
+small{color:#777}
+h2,h3{color:#073b70}
+.tag{background:#e9f4ee;padding:5px 9px;border-radius:8px;font-size:13px}
+footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
 <body>
@@ -29,67 +38,63 @@ button{border:0;background:#087c59;color:white;font-weight:bold}
 
 <div class="container">
 
-<!-- SIGN UP AND LOGIN -->
+<!-- AUTH -->
 <div class="card" id="auth">
-<h2 id="authTitle">Create Account</h2>
+<h2 id="authTitle">Create Customer Account</h2>
 <input id="name" placeholder="Full Name">
 <input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="signup()" id="signupBtn">Sign Up</button>
-<button onclick="login()" class="secondary" id="loginBtn" style="display:none">Login</button>
-<button onclick="toggleMode()" style="background:#555">Switch Sign Up / Login</button>
+<button id="signupBtn" onclick="signup()">Create Account</button>
+<button id="loginBtn" class="blue hidden" onclick="login()">Login</button>
+<button class="gray" onclick="toggleAuth()">Switch Sign Up / Login</button>
+<button class="gray" onclick="adminLoginForm()">Admin Login</button>
+<p><small>Demo only. Do not use your real password.</small></p>
 </div>
 
-<!-- DASHBOARD -->
-<div id="dashboard" class="hidden">
+<!-- CUSTOMER -->
+<div id="customer" class="hidden">
 
 <div class="balance">
-<h2>My Wallet</h2>
-<h1 id="balance">₦0.00</h1>
+<h2 style="color:white">My Wallet</h2>
+<h1 id="wallet">₦0.00</h1>
 <p>Demo wallet balance</p>
 </div>
 
 <div class="card">
-<h3>Welcome</h3>
+<h3>My Profile</h3>
 <p id="welcome"></p>
-<button onclick="logout()" style="background:#555">Logout</button>
+<button class="gray" onclick="logout()">Logout</button>
 </div>
 
-<!-- WALLET FUNDING -->
 <div class="card">
-<h2>Wallet Funding</h2>
-<p>Request wallet funding (Demo)</p>
-<input type="number" id="fundAmount" placeholder="Amount in Naira">
-<button onclick="fundWallet()">Submit Funding Request</button>
-<p class="small">Demo request only. No real payment is made.</p>
+<h3>Wallet Funding</h3>
+<input id="fundAmount" type="number" min="1" placeholder="Amount (₦)">
+<button onclick="fund()">Submit Funding Request</button>
+<p><small>Demo request only. No real payment is made.</small></p>
 </div>
 
-<!-- DATA -->
 <div class="card">
-<h2>Buy Data</h2>
-<label>Network</label>
-<select id="network">
+<h3>Buy Data</h3>
+<select id="dataNetwork">
 <option>MTN</option>
 <option>Airtel</option>
 <option>Glo</option>
 <option>9mobile</option>
 </select>
-<input id="phone" placeholder="Phone Number">
-<label>Data Plan</label>
-<select id="plan">
+<input id="dataPhone" placeholder="Phone Number">
+<select id="dataPlan">
 <option value="500MB">500MB</option>
 <option value="1GB">1GB</option>
 <option value="2GB">2GB</option>
 <option value="3GB">3GB</option>
 <option value="5GB">5GB</option>
 </select>
+<p id="dataPrice"></p>
 <button onclick="buyData()">Buy Data</button>
-<p class="small">Demo only. No data will be delivered.</p>
 </div>
 
-<!-- AIRTIME -->
 <div class="card">
-<h2>Buy Airtime</h2>
+<h3>Buy Airtime</h3>
 <select id="airNetwork">
 <option>MTN</option>
 <option>Airtel</option>
@@ -97,205 +102,327 @@ button{border:0;background:#087c59;color:white;font-weight:bold}
 <option>9mobile</option>
 </select>
 <input id="airPhone" placeholder="Phone Number">
-<input id="amount" type="number" placeholder="Amount in Naira">
+<input id="airAmount" type="number" min="1" placeholder="Amount (₦)">
 <button onclick="buyAirtime()">Buy Airtime</button>
-<p class="small">Demo only. No airtime will be delivered.</p>
 </div>
 
-<!-- HISTORY -->
 <div class="card">
-<h2>Transaction History</h2>
-<div id="history">
-<p>No transactions yet.</p>
-</div>
-<button onclick="clearHistory()" style="background:#555">Clear Demo History</button>
+<h3>My Transactions</h3>
+<div id="myHistory"></div>
 </div>
 
-<!-- SUPPORT -->
 <div class="card">
-<h2>Customer Support</h2>
-<p>Need help? Support service coming soon.</p>
-<button onclick="alert('Customer support will be available soon.')">Contact Support</button>
+<h3>Customer Support</h3>
+<p>Contact our support team for help.</p>
+<button onclick="support()">Contact Support</button>
 </div>
 
 </div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p><strong>Ferouqq Data Hub Management</strong></p>
+<button class="gray" onclick="logout()">Admin Logout</button>
 </div>
 
-<footer style="text-align:center;padding:20px;color:#777">
+<div class="card">
+<h3>Statistics</h3>
+<p id="stats"></p>
+</div>
+
+<div class="card">
+<h3>Funding Requests</h3>
+<div id="fundRequests"></div>
+</div>
+
+<div class="card">
+<h3>Customers</h3>
+<div id="customers"></div>
+</div>
+
+<div class="card">
+<h3>All Transactions</h3>
+<div id="allTransactions"></div>
+</div>
+
+<div class="card">
+<h3>Demo Data Plan Pricing</h3>
+<p><small>Change the demo prices below.</small></p>
+<label>500MB</label>
+<input type="number" id="p500">
+<label>1GB</label>
+<input type="number" id="p1">
+<label>2GB</label>
+<input type="number" id="p2">
+<label>3GB</label>
+<input type="number" id="p3">
+<label>5GB</label>
+<input type="number" id="p5">
+<button onclick="savePrices()">Save Demo Prices</button>
+</div>
+
+<div class="card">
+<h3>Admin Information</h3>
+<p>Admin access is demo-only and is not protected by a real server.</p>
+</div>
+
+</div>
+
+</div>
+
+<footer>
 <p>Ferouqq Data Hub</p>
-<p>© 2026 All Rights Reserved</p>
+<p>© 2026</p>
 </footer>
 
 <script>
-let isSignup=true;
-let currentEmail="";
-let transactions=[];
+const KEY='ferouqq_demo_users';
+const PRICEKEY='ferouqq_demo_prices';
 
-function toggleMode(){
-isSignup=!isSignup;
+let current='';
+let adminMode=false;
+let signupMode=true;
+
+const defaultPrices={
+'500MB':100,
+'1GB':200,
+'2GB':400,
+'3GB':600,
+'5GB':1000
+};
+
+function users(){
+return JSON.parse(localStorage.getItem(KEY)||'{}');
+}
+function saveUsers(u){
+localStorage.setItem(KEY,JSON.stringify(u));
+}
+function prices(){
+return JSON.parse(localStorage.getItem(PRICEKEY)||JSON.stringify(defaultPrices));
+}
+function money(n){
+return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2});
+}
+function toggleAuth(){
+signupMode=!signupMode;
 document.getElementById('authTitle').textContent=
-isSignup?'Create Account':'Login';
-document.getElementById('signupBtn').style.display=
-isSignup?'block':'none';
-document.getElementById('loginBtn').style.display=
-isSignup?'none':'block';
-document.getElementById('name').style.display=
-isSignup?'block':'none';
+signupMode?'Create Customer Account':'Customer Login';
+document.getElementById('signupBtn').classList.toggle('hidden',!signupMode);
+document.getElementById('loginBtn').classList.toggle('hidden',signupMode);
+document.getElementById('name').classList.toggle('hidden',!signupMode);
 }
-
 function signup(){
-let name=document.getElementById('name').value.trim();
-let email=document.getElementById('email').value.trim().toLowerCase();
-let password=document.getElementById('password').value;
-
-if(!name||!email||!password){
-alert('Fill all fields');
-return;
+let n=document.getElementById('name').value.trim();
+let e=document.getElementById('email').value.trim().toLowerCase();
+let p=document.getElementById('password').value;
+if(!n||!e||!p){alert('Fill all fields');return;}
+let u=users();
+if(u[e]){alert('Account exists. Login instead.');return;}
+u[e]={name:n,password:p,balance:0,transactions:[]};
+saveUsers(u);
+alert('Account created. Please login.');
+if(signupMode)toggleAuth();
 }
-if(localStorage.getItem('user_'+email)){
-alert('Account already exists. Please Login.');
-return;
-}
-localStorage.setItem('user_'+email,JSON.stringify({
-name:name,password:password,balance:0,transactions:[]
-}));
-alert('Account created! Please Login.');
-toggleMode();
-}
-
 function login(){
-let email=document.getElementById('email').value.trim().toLowerCase();
-let password=document.getElementById('password').value;
-let user=localStorage.getItem('user_'+email);
-
-if(!user){alert('Account not found. Please Sign Up.');return;}
-user=JSON.parse(user);
-
-if(user.password!==password){
-alert('Incorrect password');return;
+let e=document.getElementById('email').value.trim().toLowerCase();
+let p=document.getElementById('password').value;
+let u=users();
+if(!u[e]){alert('Account not found');return;}
+if(u[e].password!==p){alert('Incorrect password');return;}
+current=e;
+adminMode=false;
+openCustomer();
 }
-currentEmail=email;
+function adminLoginForm(){
+let e=prompt('Demo admin email:');
+let p=prompt('Demo admin password:');
+if(e==='admin@ferouqq.test'&&p==='admin123'){
+current='ADMIN';
+adminMode=true;
+openAdmin();
+}else{
+alert('Demo admin login failed.');
+}
+}
+function openCustomer(){
 document.getElementById('auth').classList.add('hidden');
-document.getElementById('dashboard').classList.remove('hidden');
-document.getElementById('welcome').textContent='Welcome, '+user.name;
-showDashboard();
+document.getElementById('admin').classList.add('hidden');
+document.getElementById('customer').classList.remove('hidden');
+renderCustomer();
 }
-
-function getUser(){
-return JSON.parse(localStorage.getItem('user_'+currentEmail));
+function openAdmin(){
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('customer').classList.add('hidden');
+document.getElementById('admin').classList.remove('hidden');
+renderAdmin();
 }
-
-function saveUser(user){
-localStorage.setItem('user_'+currentEmail,JSON.stringify(user));
+function logout(){
+current='';
+adminMode=false;
+document.getElementById('auth').classList.remove('hidden');
+document.getElementById('customer').classList.add('hidden');
+document.getElementById('admin').classList.add('hidden');
 }
-
-function showDashboard(){
-let user=getUser();
-document.getElementById('balance').textContent=
-'₦'+Number(user.balance).toLocaleString('en-NG',{minimumFractionDigits:2});
-showHistory();
+function addTransaction(user,type,amount,status,phone=''){
+user.transactions.unshift({
+type:type,amount:amount,status:status,phone:phone,date:new Date().toLocaleString()
+});
 }
-
-function fundWallet(){
+function fund(){
 let amount=Number(document.getElementById('fundAmount').value);
 if(!amount||amount<=0){alert('Enter a valid amount');return;}
-
-let user=getUser();
-user.transactions.unshift({
-type:'Wallet Funding Request',
-amount:amount,
-status:'Pending demo request',
-date:new Date().toLocaleString()
-});
-saveUser(user);
+let u=users();
+addTransaction(u[current],'Wallet Funding Request',amount,'Pending');
+saveUsers(u);
 document.getElementById('fundAmount').value='';
-showDashboard();
-alert('Demo funding request recorded. No payment was made.');
+renderCustomer();
+alert('Demo funding request submitted.');
 }
-
 function buyData(){
-let phone=document.getElementById('phone').value.trim();
-let network=document.getElementById('network').value;
-let plan=document.getElementById('plan').value;
-
+let phone=document.getElementById('dataPhone').value.trim();
+let network=document.getElementById('dataNetwork').value;
+let plan=document.getElementById('dataPlan').value;
 if(!phone){alert('Enter phone number');return;}
-let user=getUser();
-user.transactions.unshift({
-type:'Data Purchase: '+network+' '+plan,
-amount:0,
-status:'Demo only - Not delivered',
-phone:phone,
-date:new Date().toLocaleString()
-});
-saveUser(user);
-showDashboard();
-alert('Demo data order recorded. No data was delivered.');
+let price=prices()[plan];
+let u=users();
+if(u[current].balance<price){alert('Insufficient demo balance');return;}
+u[current].balance-=price;
+addTransaction(u[current],'Data: '+network+' '+plan,price,'Demo - Not Delivered',phone);
+saveUsers(u);
+renderCustomer();
+alert('Demo purchase recorded. No data was delivered.');
 }
-
 function buyAirtime(){
 let phone=document.getElementById('airPhone').value.trim();
 let network=document.getElementById('airNetwork').value;
-let amount=Number(document.getElementById('amount').value);
-
-if(!phone||!amount||amount<=0){
-alert('Enter phone number and valid amount');return;
-}
-let user=getUser();
-user.transactions.unshift({
-type:'Airtime: '+network,
-amount:amount,
-status:'Demo only - Not delivered',
-phone:phone,
-date:new Date().toLocaleString()
-});
-saveUser(user);
+let amount=Number(document.getElementById('airAmount').value);
+if(!phone||!amount||amount<=0){alert('Enter phone and amount');return;}
+let u=users();
+if(u[current].balance<amount){alert('Insufficient demo balance');return;}
+u[current].balance-=amount;
+addTransaction(u[current],'Airtime: '+network,amount,'Demo - Not Delivered',phone);
+saveUsers(u);
 document.getElementById('airPhone').value='';
-document.getElementById('amount').value='';
-showDashboard();
-alert('Demo airtime order recorded. No airtime was delivered.');
+document.getElementById('airAmount').value='';
+renderCustomer();
+alert('Demo purchase recorded. No airtime was delivered.');
 }
-
-function showHistory(){
-let user=getUser();
-let box=document.getElementById('history');
-
-if(!user.transactions||user.transactions.length===0){
-box.innerHTML='<p>No transactions yet.</p>';
-return;
+function renderCustomer(){
+let u=users()[current];
+document.getElementById('welcome').textContent='Welcome, '+u.name;
+document.getElementById('wallet').textContent=money(u.balance);
+let hist=document.getElementById('myHistory');
+if(!u.transactions.length){
+hist.innerHTML='<p>No transactions yet.</p>';
+}else{
+hist.innerHTML=u.transactions.map(t=>itemHTML(t)).join('');
 }
-
-box.innerHTML=user.transactions.map(t=>
-'<div class="item">'+
-'<strong>'+escapeHTML(t.type)+'</strong>'+
-'<p>Amount: ₦'+Number(t.amount).toLocaleString()+'</p>'+
-'<p>Status: '+escapeHTML(t.status)+'</p>'+
-(t.phone?'<p>Phone: '+escapeHTML(t.phone)+'</p>':'')+
-'<p class="small">'+escapeHTML(t.date)+'</p>'+
-'</div>'
-).join('');
+document.getElementById('dataPrice').textContent=
+'Demo price: '+money(prices()[document.getElementById('dataPlan').value]);
 }
-
-function escapeHTML(str){
-return String(str).replace(/[&<>"']/g,function(m){
-return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+function itemHTML(t){
+return '<div class="item"><strong>'+esc(t.type)+'</strong>'+
+'<p>Amount: '+money(t.amount)+'</p>'+
+'<p>Status: <span class="tag">'+esc(t.status)+'</span></p>'+
+(t.phone?'<p>Phone: '+esc(t.phone)+'</p>':'')+
+'<small>'+esc(t.date)+'</small></div>';
+}
+function renderAdmin(){
+let u=users();
+let all=[];
+let pending=0;
+let totalCustomers=Object.keys(u).length;
+Object.keys(u).forEach(e=>{
+u[e].transactions.forEach(t=>{
+all.push({email:e,name:u[e].name,transaction:t});
+if(t.type==='Wallet Funding Request'&&t.status==='Pending')pending++;
 });
+});
+document.getElementById('stats').textContent=
+'Customers: '+totalCustomers+' | Pending Funding Requests: '+pending+' | Total transactions: '+all.length;
+let requests=[];
+Object.keys(u).forEach(e=>{
+u[e].transactions.forEach((t,i)=>{
+if(t.type==='Wallet Funding Request'&&t.status==='Pending'){
+requests.push({email:e,index:i,t:t});
 }
+});
+});
+let rbox=document.getElementById('fundRequests');
+rbox.innerHTML=requests.length?requests.map(r=>
+'<div class="item"><strong>'+esc(u[r.email].name)+'</strong>'+
+'<p>'+esc(r.email)+'</p><p>Amount: '+money(r.t.amount)+'</p>'+
+'<small>'+esc(r.t.date)+'</small>'+
+'<button onclick="approve(\''+encodeURIComponent(r.email)+'\','+r.index+')">Approve Demo</button>'+
+'<button class="red" onclick="reject(\''+encodeURIComponent(r.email)+'\','+r.index+')">Reject</button></div>'
+).join(''):'<p>No pending requests.</p>';
 
-function clearHistory(){
-if(!confirm('Clear demo transaction history?'))return;
-let user=getUser();
-user.transactions=[];
-saveUser(user);
-showDashboard();
-}
+document.getElementById('customers').innerHTML=totalCustomers?
+Object.keys(u).map(e=>
+'<div class="item"><strong>'+esc(u[e].name)+'</strong>'+
+'<p>'+esc(e)+'</p><p>Balance: '+money(u[e].balance)+'</p></div>'
+).join(''):'<p>No customers yet.</p>';
 
-function logout(){
-currentEmail="";
-document.getElementById('dashboard').classList.add('hidden');
-document.getElementById('auth').classList.remove('hidden');
-alert('Logged out');
+document.getElementById('allTransactions').innerHTML=all.length?
+all.map(x=>'<div class="item"><strong>'+esc(x.name)+'</strong>'+
+'<p>'+esc(x.email)+'</p>'+itemHTML(x.transaction)+'</div>').join(''):
+'<p>No transactions.</p>';
+
+let p=prices();
+document.getElementById('p500').value=p['500MB'];
+document.getElementById('p1').value=p['1GB'];
+document.getElementById('p2').value=p['2GB'];
+document.getElementById('p3').value=p['3GB'];
+document.getElementById('p5').value=p['5GB'];
 }
+function approve(emailEncoded,index){
+let email=decodeURIComponent(emailEncoded);
+let u=users();
+let t=u[email].transactions[index];
+if(!t||t.status!=='Pending'){alert('Request already processed');return;}
+t.status='Approved - Demo';
+u[email].balance+=Number(t.amount);
+saveUsers(u);
+renderAdmin();
+alert('Demo request approved. Demo balance credited.');
+}
+function reject(emailEncoded,index){
+let email=decodeURIComponent(emailEncoded);
+let u=users();
+let t=u[email].transactions[index];
+if(!t||t.status!=='Pending'){alert('Request already processed');return;}
+t.status='Rejected';
+saveUsers(u);
+renderAdmin();
+alert('Demo request rejected.');
+}
+function savePrices(){
+let p={
+'500MB':Number(document.getElementById('p500').value),
+'1GB':Number(document.getElementById('p1').value),
+'2GB':Number(document.getElementById('p2').value),
+'3GB':Number(document.getElementById('p3').value),
+'5GB':Number(document.getElementById('p5').value)
+};
+if(Object.values(p).some(x=>!x||x<=0)){alert('Enter valid prices');return;}
+localStorage.setItem(PRICEKEY,JSON.stringify(p));
+renderAdmin();
+alert('Demo prices saved.');
+}
+function support(){
+alert('Support is not connected yet. Please add your official support contact before launching.');
+}
+function esc(s){
+return String(s).replace(/[&<>"']/g,m=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[m]));
+}
+document.getElementById('dataPlan').addEventListener('change',()=>{
+if(current&&!adminMode)renderCustomer();
+});
 </script>
-
 </body>
 </html>
