@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -423,6 +422,22 @@ return String(s).replace(/[&<>"']/g,m=>({
 document.getElementById('dataPlan').addEventListener('change',()=>{
 if(current&&!adminMode)renderCustomer();
 });
+<!-- Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://dattygfktiktrnqpeabl.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY ="https://dattygfktiktrnqpeabl.supabase.co/rest/v1/ ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+console.log("Supabase connected!");
+</script>
+  
 </script>
 </body>
 </html>
