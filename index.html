@@ -1,34 +1,249 @@
-from pathlib import Path
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#073b2c">
+<title>Ferouqq Data Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#087b50;--dark:#073b2c;--mint:#e9f6ef;--bg:#f4f7f5;--ink:#17251f;--muted:#718078;--line:#e4ebe6;--white:#fff;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer}
+.topbar{background:var(--dark);color:white;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.5px}.tagline{font-size:12px;color:#c7dfd3;margin-top:4px}
+.wrap{max-width:980px;margin:22px auto;padding:0 14px 35px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #183b2b08}
+h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:15px;color:var(--dark)}h3{font-size:15px;margin:12px 0}
+.auth-wrap{max-width:470px;margin:34px auto}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,select{width:100%;padding:13px;border:1px solid #d4ded8;border-radius:9px;background:white;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #087b5015}
+.btn{width:100%;border:0;border-radius:9px;padding:13px 16px;background:var(--green);color:white;font-weight:700;margin-top:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}.btn.secondary{background:#eaf1ed;color:var(--dark)}.btn.small{width:auto;padding:9px 12px;font-size:13px}
+.linkbtn{background:none;border:0;color:var(--green);font-weight:700;padding:10px 0}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px;line-height:1.5}.message{font-size:13px;line-height:1.5;margin-top:10px;min-height:18px}.error{color:var(--danger)}.success{color:var(--green)}
+.balance-card{background:linear-gradient(130deg,#073b2c,#0b6947);color:white;border:0}
+.balance-card .muted{color:#d1e7dc}.balance{font-size:32px;font-weight:800;margin:8px 0 16px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px}.welcome h2{margin:0}
+.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;margin-bottom:4px}
+.nav button{white-space:nowrap;border:1px solid var(--line);border-radius:30px;background:white;padding:10px 15px;color:#42534a;font-weight:700}
+.nav button.active{background:var(--dark);color:white;border-color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--mint);border-radius:12px;padding:15px}.stat strong{display:block;font-size:19px;color:var(--dark);margin-top:6px}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:13px;margin:9px 0}
+.plan-name{font-weight:700}.plan-price{font-weight:800;color:var(--green);white-space:nowrap}
+.list-item{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.list-item:last-child{border-bottom:0}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#edf2ef;color:#52635a}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:420px){.card{padding:16px}.topbar{padding:16px}.balance{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><div class="brand">FEROUQQ DATA HUB</div><div class="tagline">Data • Airtime • Wallet</div></div>
+  <button id="logoutTop" class="btn small secondary hidden" onclick="logout()">Log Out</button>
+</header>
+<main class="wrap">
+<section id="authArea" class="auth-wrap">
+  <div class="card">
+    <h2>Welcome to Ferouqq Data Hub</h2>
+    <p class="muted">Create an account or sign in to manage your wallet and services.</p>
+    <div class="auth-grid">
+      <div>
+        <h3>Create Account</h3>
+        <div class="field"><label for="fullName">Full Name</label><input id="fullName" autocomplete="name" placeholder="Enter your full name"></div>
+        <div class="field"><label for="phone">Phone Number</label><input id="phone" type="tel" autocomplete="tel" placeholder="Enter your phone number"></div>
+        <div class="field"><label for="signupEmail">Email Address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div class="field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+        <button class="btn" id="signupBtn" onclick="signup()">Create Account</button>
+      </div>
+      <div>
+        <h3>Sign In</h3>
+        <div class="field"><label for="loginEmail">Email Address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password"></div>
+        <button class="btn" id="loginBtn" onclick="login()">Sign In</button>
+      </div>
+    </div>
+    <p id="authMessage" class="message" aria-live="polite"></p>
+  </div>
+</section>
 
-src = Path("/mnt/data/ferouqq-data-hub-index-v2.html")
-dst = Path("/mnt/data/ferouqq-data-hub-index-v3.html")
-html = src.read_text(encoding="utf-8")
+<section id="dashboard" class="hidden">
+  <div class="card welcome"><div><h2>Customer Dashboard</h2><p class="muted" id="customerName">Welcome</p></div><span class="pill">Customer</span></div>
+  <div class="card balance-card">
+    <div class="muted">Available Wallet Balance</div>
+    <div class="balance" id="balance">₦0.00</div>
+    <button class="btn secondary" onclick="showTab('wallet')">Fund Wallet</button>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-tab="home" onclick="showTab('home')">Overview</button>
+    <button data-tab="data" onclick="showTab('data')">Buy Data</button>
+    <button data-tab="airtime" onclick="showTab('airtime')">Buy Airtime</button>
+    <button data-tab="wallet" onclick="showTab('wallet')">Fund Wallet</button>
+    <button data-tab="history" onclick="showTab('history')">Transactions</button>
+  </nav>
 
-# Remove the earlier phone field that appeared before network selection.
-html = html.replace(
-'''      <div class="field"><label for="dataPhone">Phone Number</label><input id="dataPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Enter recipient phone number"></div>
-''', '', 1)
-
-# Add a follow-up panel that appears only after a data plan is selected.
-html = html.replace(
-'''      <div id="plans" class="muted">Select a network to view available data plans.</div>
-      <p class="muted">Data plans are displayed for browsing only. Live purchases will be enabled after a secure VTU provider API is connected.</p>''',
-'''      <div id="plans" class="muted">Select a network to view available data plans.</div>
+  <div id="tab-home" class="tab-panel">
+    <div class="grid">
+      <div class="stat"><span class="muted">Data Plans</span><strong>Available</strong></div>
+      <div class="stat"><span class="muted">Airtime</span><strong>Coming Soon</strong></div>
+      <div class="stat"><span class="muted">Wallet</span><strong id="miniBalance">₦0.00</strong></div>
+      <div class="stat"><span class="muted">Account</span><strong>Active</strong></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Quick Services</h2>
+      <button class="btn" onclick="showTab('data')">Buy Data</button>
+      <button class="btn secondary" onclick="showTab('airtime')">Buy Airtime</button>
+      <button class="btn secondary" onclick="showTab('wallet')">Fund Wallet</button>
+    </div>
+  </div>
+      <div id="tab-data" class="tab-panel hidden">
+    <div class="card"><h2>Buy Data</h2>
+      <div class="field"><label for="network">Select Network</label>
+        <select id="network" onchange="loadPlans()"><option value="">Choose a network</option><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select>
+      </div>
+      <div id="plans" class="muted">Select a network to view available data plans.</div>
       <div id="dataOrderPanel" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
         <h3>Selected Data Plan</h3>
         <p id="selectedPlanLabel" class="success"></p>
         <div class="field"><label for="dataPhone">Recipient Phone Number</label><input id="dataPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Enter the phone number to receive data"></div>
         <p class="muted">Please check the phone number carefully. Live data purchases will be enabled after a secure VTU provider API is connected.</p>
       </div>
-      <p class="muted">Data plans are displayed for browsing only. Live purchases will be enabled after a secure VTU provider API is connected.</p>''', 1)
-
-# Make each plan selectable and reveal the phone-number field afterwards.
-html = html.replace(
-'''    const row=document.createElement("div");row.className="plan";
-    const name=document.createElement("span");name.className="plan-name";name.textContent=plan.plan_name||plan.data_size||"Data Plan";
-    const price=document.createElement("span");price.className="plan-price";price.textContent=money(plan.price);
-    row.append(name,price);area.appendChild(row);''',
-'''    const row=document.createElement("button");row.type="button";row.className="plan";
+      <p class="muted">Data plans are displayed for browsing only. Live purchases will be enabled after a secure VTU provider API is connected.</p>
+      <p id="planMessage" class="message" aria-live="polite"></p>
+    </div>
+  </div>
+ <div id="tab-airtime" class="tab-panel hidden">
+    <div class="card"><h2>Buy Airtime</h2>
+      <p class="muted">Airtime purchase is not active yet. It will be enabled after a secure VTU provider API is connected and tested.</p>
+      <div class="field"><label for="airtimeNetwork">Network</label><select id="airtimeNetwork" disabled><option>Select network</option><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select></div>
+      <div class="field"><label for="airtimePhone">Phone Number</label><input id="airtimePhone" type="tel" disabled placeholder="080XXXXXXXX"></div>
+      <div class="field"><label for="airtimeAmount">Amount (₦)</label><input id="airtimeAmount" type="number" disabled placeholder="Enter amount"></div>
+      <button class="btn" disabled>Purchase Airtime</button>
+    </div>
+  </div>
+  <div id="tab-wallet" class="tab-panel hidden">
+    <div class="card"><h2>Fund Wallet</h2>
+      <p class="muted">Submit a funding request. Your wallet will only be credited after an administrator verifies the payment.</p>
+      <div class="field"><label for="fundAmount">Amount (₦)</label><input id="fundAmount" type="number" min="1" step="0.01" placeholder="Enter amount"></div>
+      <div class="field"><label for="paymentMethod">Payment Method</label><select id="paymentMethod"><option value="">Select payment method</option><option value="Bank Transfer">Bank Transfer</option><option value="Other">Other</option></select></div>
+      <div class="field"><label for="paymentReference">Payment Reference</label><input id="paymentReference" placeholder="Enter payment reference"></div>
+      <button class="btn" id="fundBtn" onclick="requestFunding()">Submit Funding Request</button>
+      <p id="fundMessage" class="message" aria-live="polite"></p>
+    </div>
+    <div class="card"><h2>Funding Requests</h2><div id="fundHistory" class="muted">No funding requests yet.</div></div>
+  </div>
+  <div id="tab-history" class="tab-panel hidden">
+    <div class="card"><h2>Transaction History</h2><div id="transactions" class="muted">No transactions yet.</div></div>
+  </div>
+</section>
+</main>
+<footer class="footer">© 2026 Ferouqq Data Hub. All rights reserved.</footer>
+<script>
+const SUPABASE_URL = "https://dattygfktiktrnqpeabl.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LWq-ZKA0Sc0fZVAiXnDijQ_fCLOz39s";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let loadingApp = false;
+function setMessage(id, text, type="") {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "message " + type;
+}
+function money(value) {
+  return "₦" + Number(value || 0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function showTab(tab) {
+  document.querySelectorAll(".tab-panel").forEach(el=>el.classList.add("hidden"));
+  const target=document.getElementById("tab-"+tab);
+  if(target) target.classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
+  if(tab==="data") loadPlans();
+  if(tab==="history") loadTransactions();
+  if(tab==="wallet") loadFundingHistory();
+}
+async function signup() {
+  const fullName=document.getElementById("fullName").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  const email=document.getElementById("signupEmail").value.trim();
+  const password=document.getElementById("signupPassword").value;
+  if(!fullName||!phone||!email||!password){setMessage("authMessage","Please complete all registration fields.","error");return;}
+  if(password.length<6){setMessage("authMessage","Password must be at least 6 characters.","error");return;}
+  const btn=document.getElementById("signupBtn");btn.disabled=true;btn.textContent="Creating Account...";
+  try{
+    const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
+    if(error) throw error;
+    if(data.session){setMessage("authMessage","Your account has been created.","success");await startApp(data.user);}
+    else setMessage("authMessage","Registration successful. Please check your email to confirm your account, then sign in.","success");
+  }catch(e){setMessage("authMessage",e.message||"Unable to create account.","error");}
+  finally{btn.disabled=false;btn.textContent="Create Account";}
+}
+async function login() {
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!email||!password){setMessage("authMessage","Enter your email address and password.","error");return;}
+  const btn=document.getElementById("loginBtn");btn.disabled=true;btn.textContent="Signing In...";
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    await startApp(data.user);
+  }catch(e){setMessage("authMessage",e.message||"Unable to sign in.","error");}
+  finally{btn.disabled=false;btn.textContent="Sign In";}
+}
+async function logout() {
+  const {error}=await db.auth.signOut();
+  if(error){alert(error.message);return;}
+  currentUser=null;
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("authArea").classList.remove("hidden");
+  document.getElementById("logoutTop").classList.add("hidden");
+}
+async function startApp(user) {
+  if(!user||loadingApp)return;
+  loadingApp=true;currentUser=user;
+  document.getElementById("authArea").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logoutTop").classList.remove("hidden");
+  document.getElementById("customerName").textContent="Welcome, "+(user.user_metadata?.full_name||user.email||"Customer");
+  try{await loadWallet();await loadPlans();await loadTransactions();await loadFundingHistory();}
+  finally{loadingApp=false;}
+}
+async function loadWallet() {
+  if(!currentUser)return;
+  const {data,error}=await db.from("wallets").select("balance").eq("user_id",currentUser.id).maybeSingle();
+  if(error){document.getElementById("balance").textContent="Unavailable";document.getElementById("miniBalance").textContent="Unavailable";return;}
+  const amount=data?Number(data.balance):0;
+  document.getElementById("balance").textContent=money(amount);
+  document.getElementById("miniBalance").textContent=money(amount);
+}
+async function requestFunding() {
+  if(!currentUser){setMessage("fundMessage","Please sign in again.","error");return;}
+  const amount=Number(document.getElementById("fundAmount").value);
+  const method=document.getElementById("paymentMethod").value;
+  const reference=document.getElementById("paymentReference").value.trim();
+  if(!Number.isFinite(amount)||amount<=0){setMessage("fundMessage","Enter a valid amount greater than zero.","error");return;}
+  if(!method){setMessage("fundMessage","Please select a payment method.","error");return;}
+  const btn=document.getElementById("fundBtn");btn.disabled=true;btn.textContent="Submitting...";
+  try{
+    const {error}=await db.from("funding_requests").insert({user_id:currentUser.id,amount,payment_method:method,payment_reference:reference||null});
+    if(error)throw error;
+    setMessage("fundMessage","Your funding request has been submitted. Your wallet will be credited after payment verification.","success");
+    document.getElementById("fundAmount").value="";document.getElementById("paymentMethod").value="";document.getElementById("paymentReference").value="";
+    await loadFundingHistory();
+  }catch(e){setMessage("fundMessage","Unable to submit request: "+(e.message||"Please try again."),"error");}
+  finally{btn.disabled=false;btn.textContent="Submit Funding Request";}
+}
+async function loadPlans() {
+  const network=document.getElementById("network").value;
+  const area=document.getElementById("plans");
+  if(!network){area.textContent="Select a network to view available data plans.";return;}
+  area.textContent="Loading plans...";
+  const {data,error}=await db.from("data_plans").select("plan_name,data_size,price").eq("network",network).eq("active",true).order("price");
+  if(error){area.textContent="Unable to load plans: "+error.message;return;}
+  area.replaceChildren();
+  if(!data||data.length===0){area.textContent="No active plans are available for this network.";return;}
+  data.forEach(plan=>{
+    const row=document.createElement("button");row.type="button";row.className="plan";
     row.style.width="100%";row.style.background="white";row.style.textAlign="left";row.style.cursor="pointer";
     const name=document.createElement("span");name.className="plan-name";name.textContent=plan.plan_name||plan.data_size||"Data Plan";
     const price=document.createElement("span");price.className="plan-price";price.textContent=money(plan.price);
@@ -38,7 +253,36 @@ html = html.replace(
       document.getElementById("dataOrderPanel").classList.remove("hidden");
       document.getElementById("dataPhone").focus();
     });
-    area.appendChild(row);''', 1)
-
-dst.write_text(html, encoding="utf-8")
-print(f"Created {dst} ({dst.stat().st_size:,} bytes)")
+    area.appendChild(row);
+  });
+}
+async function loadTransactions() {
+  if(!currentUser)return;
+  const area=document.getElementById("transactions");area.textContent="Loading transactions...";
+  const {data,error}=await db.from("transactions").select("transaction_type,network,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+  if(error){area.textContent="Unable to load transaction history.";return;}
+  area.replaceChildren();
+  if(!data||!data.length){area.textContent="No transactions yet.";return;}
+  data.forEach(tx=>{
+    const row=document.createElement("div");row.className="list-item";
+    const left=document.createElement("span");left.textContent=[tx.transaction_type,tx.network].filter(Boolean).join(" • ");
+    const right=document.createElement("span");right.style.textAlign="right";right.textContent=money(tx.amount)+" · "+(tx.status||"Pending");
+    row.append(left,right);area.appendChild(row);
+  });
+}
+async function loadFundingHistory() {
+  if(!currentUser)return;
+  const area=document.getElementById("fundHistory");area.textContent="Loading requests...";
+  const {data,error}=await db.from("funding_requests").select("amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+  if(error){area.textContent="Unable to load funding requests.";return;}
+  area.replaceChildren();
+  if(!data||!data.length){area.textContent="No funding requests yet.";return;}
+  data.forEach(req=>{
+    const row=document.createElement("div");row.className="list-item";
+    const left=document.createElement("span");left.textContent=new Date(req.created_at).toLocaleDateString("en-NG");
+    const right=document.createElement("span");right.style.textAlign="right";right.textContent=money(req.amount)+" · "+(req.status||"Pending");
+    row.append(left,right);area.appendChild(row);
+  });
+}
+db.auth.getSession().then(({data,error})=>{if(!error&&data.session)startApp(data.session.user);});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;document.getElementById("dashboard").classList.add("hidden");document.getElementById("authArea").classList.remove("hidden");document.getElementById("logoutTop").classList.add("hi
