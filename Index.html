@@ -292,7 +292,4 @@ async function loadFundingHistory() {
   });
 }
 db.auth.getSession().then(({data,error})=>{if(!error&&data.session)startApp(data.session.user);});
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;document.getElementById("dashboard").classList.add("hidden");document.getElementById("authArea").classList.remove("hidden");document.getElementById("logoutTop").classList.add("hidden");}else if(session&&!currentUser){startApp(session.user);}});
-</script>
-</body>
-</html>
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;document.getElementById("dashboard").classList.add("hidden");document.getElementById("authArea").classList.remove("hidden");document.getElementById("logoutTop").classList.add("hi
